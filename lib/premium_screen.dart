@@ -260,7 +260,7 @@ class KostoPremiumScreen extends StatelessWidget {
                 ],
                 const SizedBox(height: 14),
                 const Text(
-                  'La compra se procesa de forma segura a través de la tienda correspondiente. El precio final y la moneda se muestran antes de confirmar el pago.',
+                  'La compra se procesa a través de Google Play o App Store. El precio final y la moneda se muestran antes de confirmar el pago.',
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     color: _muted,
