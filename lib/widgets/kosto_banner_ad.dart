@@ -5,8 +5,8 @@ import 'package:google_mobile_ads/google_mobile_ads.dart';
 
 import '../services/ads_service.dart';
 
-/// Banner adaptativo compartido por Inicio, Productos e Insumos.
-/// Si no hay consentimiento o el anuncio falla, no reserva espacio vacío.
+/// Banner estándar compartido por las pantallas de Kosto.
+/// Mantiene un espacio fijo para que el anuncio no altere el diseño.
 class KostoBannerAd extends StatefulWidget {
   const KostoBannerAd({super.key});
 
@@ -26,23 +26,22 @@ class _KostoBannerAdState extends State<KostoBannerAd> {
 
   Future<void> _initializeAndLoad() async {
     await KostoAdsService.initialize();
+
     if (!mounted || !KostoAdsService.canRequestAds) return;
+
     await _loadBanner();
   }
 
   Future<void> _loadBanner() async {
     if (_loading || _bannerAd != null) return;
+
     final adUnitId = KostoAdsService.bannerAdUnitId;
     if (adUnitId.isEmpty) return;
 
     _loading = true;
-    final width = MediaQuery.sizeOf(context).width.truncate();
-    final size = await AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(width);
 
-    if (!mounted || size == null) {
-      _loading = false;
-      return;
-    }
+    // Banner estándar de 320 x 50 dp.
+    const size = AdSize.banner;
 
     final ad = BannerAd(
       adUnitId: adUnitId,
@@ -54,6 +53,7 @@ class _KostoBannerAdState extends State<KostoBannerAd> {
             loadedAd.dispose();
             return;
           }
+
           setState(() {
             _bannerAd = loadedAd as BannerAd;
             _loading = false;
@@ -62,29 +62,49 @@ class _KostoBannerAdState extends State<KostoBannerAd> {
         onAdFailedToLoad: (failedAd, error) {
           failedAd.dispose();
           _loading = false;
+
           debugPrint('Kosto: no se pudo cargar el banner: $error');
+
           if (mounted) setState(() {});
         },
       ),
     );
 
-    await ad.load();
+    try {
+      await ad.load();
+    } catch (error) {
+      ad.dispose();
+      _loading = false;
+      debugPrint('Kosto: error al solicitar el banner: $error');
+
+      if (mounted) setState(() {});
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final ad = _bannerAd;
-    if (ad == null) return const SizedBox.shrink();
 
-    return ColoredBox(
-      color: Colors.white,
-      child: SafeArea(
-        top: false,
-        child: Center(
-          child: SizedBox(
-            width: ad.size.width.toDouble(),
-            height: ad.size.height.toDouble(),
-            child: AdWidget(ad: ad),
+    if (ad == null) {
+      return const SizedBox.shrink();
+    }
+
+    final width = ad.size.width.toDouble();
+    final height = ad.size.height.toDouble();
+
+    return SafeArea(
+      top: false,
+      child: SizedBox(
+        width: double.infinity,
+        height: height,
+        child: ColoredBox(
+          color: Colors.white,
+          child: Center(
+            child: SizedBox(
+              width: width,
+              height: height,
+              child: AdWidget(ad: ad),
+            ),
           ),
         ),
       ),
@@ -98,9 +118,8 @@ class _KostoBannerAdState extends State<KostoBannerAd> {
   }
 }
 
-
-/// Punto de entrada visible solo cuando UMP exige que el usuario pueda
-/// volver a abrir sus opciones de privacidad.
+/// Punto de entrada visible solo cuando UMP exige que el usuario
+/// pueda volver a abrir sus opciones de privacidad.
 class KostoPrivacyOptionsEntryPoint extends StatefulWidget {
   const KostoPrivacyOptionsEntryPoint({super.key});
 
@@ -126,7 +145,9 @@ class _KostoPrivacyOptionsEntryPointState
 
   Future<void> _openPrivacyOptions() async {
     await KostoAdsService.showPrivacyOptions();
+
     if (!mounted) return;
+
     setState(() {
       _requiredFuture = _checkRequirement();
     });
@@ -137,7 +158,10 @@ class _KostoPrivacyOptionsEntryPointState
     return FutureBuilder<bool>(
       future: _requiredFuture,
       builder: (context, snapshot) {
-        if (snapshot.data != true) return const SizedBox.shrink();
+        if (snapshot.data != true) {
+          return const SizedBox.shrink();
+        }
+
         return IconButton(
           tooltip: 'Opciones de privacidad',
           onPressed: _openPrivacyOptions,
