@@ -9,6 +9,7 @@ import 'models/product.dart';
 import 'services/storage_service.dart';
 import 'services/ads_service.dart';
 import 'widgets/kosto_banner_ad.dart';
+import 'widgets/kosto_bottom_navigation.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -575,76 +576,23 @@ class _HomePageState extends State<HomePage> {
   String _currency(double value) => '\$${value.toStringAsFixed(2)}';
 
   Widget _bottomNavigation() {
-    return Container(
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        border: Border(top: BorderSide(color: KostoColors.line)),
-      ),
-      child: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(8, 7, 8, 5),
-          child: Row(
-            children: [
-              _navItem(Icons.home_rounded, 'Inicio', true, () {}),
-              _navItem(
-                Icons.add_circle_outline_rounded,
-                'Calcular',
-                false,
-                    () => _openNewProduct(),
-              ),
-              _navItem(
-                Icons.inventory_2_outlined,
-                'Productos',
-                false,
-                _openSaved,
-              ),
-              _navItem(
-                Icons.kitchen_outlined,
-                'Insumos',
-                false,
-                _openIngredients,
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _navItem(
-      IconData icon,
-      String label,
-      bool selected,
-      VoidCallback onTap,
-      ) {
-    return Expanded(
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(14),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 5),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                icon,
-                size: 22,
-                color: selected ? KostoColors.greenDark : KostoColors.muted,
-              ),
-              const SizedBox(height: 3),
-              Text(
-                label,
-                style: TextStyle(
-                  fontSize: 10,
-                  fontWeight: selected ? FontWeight.w800 : FontWeight.w500,
-                  color: selected ? KostoColors.greenDark : KostoColors.muted,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
+    return KostoBottomNavigation(
+      currentIndex: 0,
+      onTap: (index) {
+        switch (index) {
+          case 0:
+            break;
+          case 1:
+            _openNewProduct();
+            break;
+          case 2:
+            _openSaved();
+            break;
+          case 3:
+            _openIngredients();
+            break;
+        }
+      },
     );
   }
 }
