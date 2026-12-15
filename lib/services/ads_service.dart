@@ -138,6 +138,10 @@ class KostoAdsService {
       adLoadCallback: InterstitialAdLoadCallback(
         onAdLoaded: (ad) {
           _interstitialLoading = false;
+          if (KostoPremiumService.instance.isPremium) {
+            ad.dispose();
+            return;
+          }
           _interstitialAd = ad;
           debugPrint('Kosto: intersticial preparado.');
         },
@@ -246,12 +250,14 @@ class KostoAdsService {
   }
 
   static Future<bool> isPrivacyOptionsRequired() async {
+    if (KostoPremiumService.instance.isPremium) return false;
     return await ConsentInformation.instance
         .getPrivacyOptionsRequirementStatus() ==
         PrivacyOptionsRequirementStatus.required;
   }
 
   static Future<void> showPrivacyOptions() async {
+    if (KostoPremiumService.instance.isPremium) return;
     final completed = Completer<void>();
     ConsentForm.showPrivacyOptionsForm((error) {
       if (error != null) {
