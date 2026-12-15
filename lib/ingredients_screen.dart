@@ -3,6 +3,9 @@ import 'package:flutter/material.dart';
 import 'models/product.dart';
 import 'services/storage_service.dart';
 import 'widgets/kosto_banner_ad.dart';
+import 'widgets/kosto_bottom_navigation.dart';
+import 'guardados.dart';
+import 'nuevos.dart';
 
 class IngredientsScreen extends StatefulWidget {
   const IngredientsScreen({super.key});
@@ -32,6 +35,28 @@ class _IngredientsScreenState extends State<IngredientsScreen> {
     setState(() {
       _ingredientsFuture = StorageService.loadMasterIngredients();
     });
+  }
+
+  void _handleBottomNavigation(int index) {
+    switch (index) {
+      case 0:
+        Navigator.of(context).popUntil((route) => route.isFirst);
+        break;
+      case 1:
+        Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => const NewProductScreen()),
+        );
+        break;
+      case 2:
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(builder: (_) => const SavedProductsScreen()),
+        );
+        break;
+      case 3:
+        break;
+    }
   }
 
   String _categoryName(ProductType type) {
@@ -443,7 +468,16 @@ class _IngredientsScreenState extends State<IngredientsScreen> {
           );
         },
       ),
-      bottomNavigationBar: const KostoBannerAd(),
+      bottomNavigationBar: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const KostoBannerAd(),
+          KostoBottomNavigation(
+            currentIndex: 3,
+            onTap: _handleBottomNavigation,
+          ),
+        ],
+      ),
     );
   }
 
