@@ -6,6 +6,8 @@ import 'services/pdf_service.dart';
 import 'services/logo_service.dart';
 import 'nuevos.dart';
 import 'widgets/kosto_banner_ad.dart';
+import 'widgets/kosto_bottom_navigation.dart';
+import 'ingredients_screen.dart';
 
 class SavedProductsScreen extends StatefulWidget {
   const SavedProductsScreen({super.key});
@@ -27,6 +29,28 @@ class _SavedProductsScreenState extends State<SavedProductsScreen> {
     setState(() {
       _productsFuture = StorageService.loadProducts();
     });
+  }
+
+  void _handleBottomNavigation(int index) {
+    switch (index) {
+      case 0:
+        Navigator.of(context).popUntil((route) => route.isFirst);
+        break;
+      case 1:
+        Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => const NewProductScreen()),
+        );
+        break;
+      case 2:
+        break;
+      case 3:
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(builder: (_) => const IngredientsScreen()),
+        );
+        break;
+    }
   }
 
   String _categoryName(ProductType type) {
@@ -597,7 +621,16 @@ class _SavedProductsScreenState extends State<SavedProductsScreen> {
           );
         },
       ),
-      bottomNavigationBar: const KostoBannerAd(),
+      bottomNavigationBar: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const KostoBannerAd(),
+          KostoBottomNavigation(
+            currentIndex: 2,
+            onTap: _handleBottomNavigation,
+          ),
+        ],
+      ),
     );
   }
 }
