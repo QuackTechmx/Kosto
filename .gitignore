@@ -1,0 +1,69 @@
+
+# Miscellaneous
+*.class
+*.log
+*.pyc
+*.swp
+*.tmp
+*.bak
+.DS_Store
+.atom/
+.build/
+.buildlog/
+.history/
+.svn/
+.swiftpm/
+migrate_working_dir/
+
+# IntelliJ / Android Studio
+*.iml
+*.ipr
+*.iws
+.idea/
+
+# VS Code
+.vscode/
+
+# Flutter / Dart
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.pub-cache/
+.pub/
+.packages
+/build/
+/coverage/
+**/doc/api/
+**/ios/Flutter/.last_build_id
+**/ios/Flutter/Generated.xcconfig
+**/ios/Flutter/flutter_export_environment.sh
+
+# Android build files
+/android/app/debug/
+/android/app/profile/
+/android/app/release/
+/android/local.properties
+
+# Signing keys and certificates
+key.properties
+*.jks
+*.keystore
+*.p12
+*.pem
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Generated files
+*.symbols
+*.map.json
+# Nested build directories
+**/build/
+
+# Flutter ephemeral files
+**/ephemeral/
+
+# Environment files
+*.env
