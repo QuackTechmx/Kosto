@@ -4,6 +4,8 @@ import 'package:flutter/foundation.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'premium_service.dart';
+
 /// Centraliza el consentimiento, la carga y la presentación de anuncios.
 /// Durante el desarrollo se usan exclusivamente IDs oficiales de prueba.
 class KostoAdsService {
@@ -38,6 +40,9 @@ class KostoAdsService {
   }
 
   static Future<void> _initialize() async {
+    KostoPremiumService.instance.addListener(_handlePremiumChanged);
+    if (KostoPremiumService.instance.isPremium) return;
+
     if (kIsWeb ||
         (defaultTargetPlatform != TargetPlatform.android &&
             defaultTargetPlatform != TargetPlatform.iOS)) {
@@ -79,6 +84,7 @@ class KostoAdsService {
   }
 
   static Future<void> _initializeMobileAdsIfAllowed() async {
+    if (KostoPremiumService.instance.isPremium) return;
     try {
       _canRequestAds = await ConsentInformation.instance.canRequestAds();
       if (!_canRequestAds || _mobileAdsInitialized) return;
@@ -93,7 +99,7 @@ class KostoAdsService {
   }
 
   static String get bannerAdUnitId {
-    if (!useTestAdUnitIds) return '';
+    if (KostoPremiumService.instance.isPremium || !useTestAdUnitIds) return '';
     switch (defaultTargetPlatform) {
       case TargetPlatform.android:
         return _androidBannerTestId;
@@ -105,7 +111,7 @@ class KostoAdsService {
   }
 
   static String get interstitialAdUnitId {
-    if (!useTestAdUnitIds) return '';
+    if (KostoPremiumService.instance.isPremium || !useTestAdUnitIds) return '';
     switch (defaultTargetPlatform) {
       case TargetPlatform.android:
         return _androidInterstitialTestId;
@@ -117,7 +123,7 @@ class KostoAdsService {
   }
 
   static void _loadInterstitial() {
-    if (!_canRequestAds ||
+    if (KostoPremiumService.instance.isPremium || !_canRequestAds ||
         !_mobileAdsInitialized ||
         _interstitialLoading ||
         _interstitialAd != null ||
@@ -132,6 +138,10 @@ class KostoAdsService {
       adLoadCallback: InterstitialAdLoadCallback(
         onAdLoaded: (ad) {
           _interstitialLoading = false;
+          if (KostoPremiumService.instance.isPremium) {
+            ad.dispose();
+            return;
+          }
           _interstitialAd = ad;
           debugPrint('Kosto: intersticial preparado.');
         },
@@ -146,7 +156,7 @@ class KostoAdsService {
   /// Muestra un intersticial solo si hay uno listo y pasaron 3 minutos.
   /// Si no está disponible, retorna inmediatamente para no bloquear el PDF.
   static Future<void> showInterstitialBeforePdf() async {
-    if (!_canRequestAds || !_mobileAdsInitialized) return;
+    if (KostoPremiumService.instance.isPremium || !_canRequestAds || !_mobileAdsInitialized) return;
 
     // Si otro PDF ya está mostrando un anuncio, espera a que termine.
     final active = _activeInterstitial;
@@ -229,13 +239,25 @@ class KostoAdsService {
     }
   }
 
+  static void _handlePremiumChanged() {
+    if (KostoPremiumService.instance.isPremium) {
+      _interstitialAd?.dispose();
+      _interstitialAd = null;
+      _interstitialLoading = false;
+    } else if (_canRequestAds && _mobileAdsInitialized) {
+      _loadInterstitial();
+    }
+  }
+
   static Future<bool> isPrivacyOptionsRequired() async {
+    if (KostoPremiumService.instance.isPremium) return false;
     return await ConsentInformation.instance
         .getPrivacyOptionsRequirementStatus() ==
         PrivacyOptionsRequirementStatus.required;
   }
 
   static Future<void> showPrivacyOptions() async {
+    if (KostoPremiumService.instance.isPremium) return;
     final completed = Completer<void>();
     ConsentForm.showPrivacyOptionsForm((error) {
       if (error != null) {

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 
 import '../services/ads_service.dart';
+import '../services/premium_service.dart';
 
 /// Banner estándar compartido por las pantallas de Kosto.
 /// Mantiene un espacio fijo para que el anuncio no altere el diseño.
@@ -21,13 +22,28 @@ class _KostoBannerAdState extends State<KostoBannerAd> {
   @override
   void initState() {
     super.initState();
+    KostoPremiumService.instance.addListener(_handlePremiumChanged);
     unawaited(_initializeAndLoad());
+  }
+
+  void _handlePremiumChanged() {
+    if (!mounted) return;
+
+    if (KostoPremiumService.instance.isPremium) {
+      _bannerAd?.dispose();
+      _loading = false;
+      setState(() => _bannerAd = null);
+    } else {
+      unawaited(_initializeAndLoad());
+    }
   }
 
   Future<void> _initializeAndLoad() async {
     await KostoAdsService.initialize();
 
-    if (!mounted || !KostoAdsService.canRequestAds) return;
+    if (!mounted ||
+        KostoPremiumService.instance.isPremium ||
+        !KostoAdsService.canRequestAds) return;
 
     await _loadBanner();
   }
@@ -49,8 +65,9 @@ class _KostoBannerAdState extends State<KostoBannerAd> {
       size: size,
       listener: BannerAdListener(
         onAdLoaded: (loadedAd) {
-          if (!mounted) {
+          if (!mounted || KostoPremiumService.instance.isPremium) {
             loadedAd.dispose();
+            _loading = false;
             return;
           }
 
@@ -83,6 +100,10 @@ class _KostoBannerAdState extends State<KostoBannerAd> {
 
   @override
   Widget build(BuildContext context) {
+    if (KostoPremiumService.instance.isPremium) {
+      return const SizedBox.shrink();
+    }
+
     final ad = _bannerAd;
 
     if (ad == null) {
@@ -113,6 +134,7 @@ class _KostoBannerAdState extends State<KostoBannerAd> {
 
   @override
   void dispose() {
+    KostoPremiumService.instance.removeListener(_handlePremiumChanged);
     _bannerAd?.dispose();
     super.dispose();
   }

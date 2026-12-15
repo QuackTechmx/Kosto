@@ -8,11 +8,14 @@ import 'ingredients_screen.dart';
 import 'models/product.dart';
 import 'services/storage_service.dart';
 import 'services/ads_service.dart';
+import 'services/premium_service.dart';
 import 'widgets/kosto_banner_ad.dart';
 import 'widgets/kosto_bottom_navigation.dart';
+import 'premium_screen.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await KostoPremiumService.instance.initialize();
   unawaited(KostoAdsService.initialize());
   runApp(const KostoApp());
 }
@@ -206,6 +209,21 @@ class _HomePageState extends State<HomePage> {
           ),
         ),
         const Spacer(),
+        IconButton(
+          tooltip: 'Kosto sin anuncios',
+          onPressed: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => const KostoPremiumScreen(),
+              ),
+            );
+          },
+          icon: const Icon(
+            Icons.workspace_premium_outlined,
+            color: KostoColors.greenDark,
+          ),
+        ),
         const KostoPrivacyOptionsEntryPoint(),
       ],
     );
