@@ -31,6 +31,7 @@ class _KostoBannerAdState extends State<KostoBannerAd> {
 
     if (KostoPremiumService.instance.isPremium) {
       _bannerAd?.dispose();
+      _loading = false;
       setState(() => _bannerAd = null);
     } else {
       unawaited(_initializeAndLoad());
@@ -64,8 +65,9 @@ class _KostoBannerAdState extends State<KostoBannerAd> {
       size: size,
       listener: BannerAdListener(
         onAdLoaded: (loadedAd) {
-          if (!mounted) {
+          if (!mounted || KostoPremiumService.instance.isPremium) {
             loadedAd.dispose();
+            _loading = false;
             return;
           }
 
